@@ -1,0 +1,210 @@
+CSIDriver:
+  fsGroupPolicy: File
+  seLinuxMount: true
+cephConfConfigMapName: ceph-config
+cephLogDirHostPath: /var/log/ceph # This path must be present on all kubernetes node
+cephconf: |
+  [global]
+    auth_cluster_required = cephx
+    auth_service_required = cephx
+    auth_client_required = cephx
+commonLabels: {}
+configMapName: ceph-csi-config
+csiConfig:
+  - clusterID: c7c1b2ec-bacf-11f0-bb65-bc24114f4c30 # Replace with your ceph cluster fsid
+    monitors:
+      - 192.168.107.60:6789   # Replace with your ceph node 1 IP and port number
+      - 192.168.107.61:6789   # Replace with your ceph node 2 IP and port number
+      - 192.168.107.62:6789   # Replace with your ceph node 3 IP and port number
+csiMapping: []
+driverName: rbd.csi.ceph.com
+encryptionKMSConfig: {}
+externallyManagedConfigmap: false
+extraDeploy: []
+kmsConfigMapName: ceph-csi-encryption-kms-config
+kubeletDir: /var/lib/kubelet
+logLevel: 5
+logSlowOperationInterval: 30s
+nodeplugin:
+  affinity: {}
+  annotations: {}
+  httpMetrics:
+    containerPort: 8080
+    enabled: true
+    service:
+      annotations: {}
+      clusterIP: ''
+      enabled: true
+      externalIPs: []
+      loadBalancerIP: ''
+      loadBalancerSourceRanges: []
+      servicePort: 8080
+      type: ClusterIP
+  imagePullSecrets: []
+  name: nodeplugin
+  nodeSelector: {}
+  plugin:
+    image:
+      pullPolicy: IfNotPresent
+      repository: quay.io/cephcsi/cephcsi
+      tag: v3.15.0
+    resources: {}
+  podAnnotations: {}
+  podSecurityContext: {}
+  priorityClassName: system-node-critical
+  profiling:
+    enabled: false
+  registrar:
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/sig-storage/csi-node-driver-registrar
+      tag: v2.13.0
+    resources: {}
+  tolerations: []
+  updateStrategy: RollingUpdate
+pluginSocketFile: csi.sock
+provisioner:
+  affinity: {}
+  annotations: {}
+  attacher:
+    args: null
+    enabled: true
+    extraArgs: []
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/sig-storage/csi-attacher
+      tag: v4.8.0
+    name: attacher
+    resources: {}
+  defaultFSType: ext4
+  deployController: true
+  enableHostNetwork: false
+  hardMaxCloneDepth: 8
+  httpMetrics:
+    containerPort: 8080
+    enabled: true
+    service:
+      annotations: {}
+      clusterIP: ''
+      enabled: true
+      externalIPs: []
+      loadBalancerIP: ''
+      loadBalancerSourceRanges: []
+      servicePort: 8080
+      type: ClusterIP
+  imagePullSecrets: []
+  maxSnapshotsOnImage: 450
+  minSnapshotsOnImage: 250
+  name: provisioner
+  nodeSelector: {}
+  podAnnotations: {}
+  podSecurityContext: {}
+  priorityClassName: system-cluster-critical
+  profiling:
+    enabled: false
+  provisioner:
+    args: null
+    extraArgs: []
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/sig-storage/csi-provisioner
+      tag: v5.1.0
+    resources: {}
+  replicaCount: 1 # Replace with your desired number of deployments
+  resizer:
+    args: null
+    enabled: true
+    extraArgs: []
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/sig-storage/csi-resizer
+      tag: v1.13.1
+    name: resizer
+    resources: {}
+  setmetadata: true
+  snapshotter:
+    args:
+      enableVolumeGroupSnapshots: false
+    extraArgs: []
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/sig-storage/csi-snapshotter
+      tag: v8.2.0
+    resources: {}
+  softMaxCloneDepth: 4
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 50%
+    type: RollingUpdate
+  timeout: 60s
+  tolerations: []
+provisionerSocketFile: csi-provisioner.sock
+rbac:
+  create: true
+secret:
+  annotations: {}
+  create: true
+  encryptionPassphrase: test_passphrase
+  name: csi-rbd-secret
+  userID: kube # Replace with your ceph user
+  userKey: AQCIDhtp78wxORAAEKbOJAXfHd/guRoGgX5r4w== # Replace with your ceph user password hash
+selinuxMount: true
+serviceAccounts:
+  nodeplugin:
+    create: true
+    name: null
+  provisioner:
+    create: true
+    name: null
+sidecarLogLevel: 1
+storageClass:
+  allowVolumeExpansion: true
+  annotations: {}
+  cephLogDir: ''
+  cephLogStrategy: ''
+  clusterID: c7c1b2ec-bacf-11f0-bb65-bc24114f4c30 # Replace with your ceph cluster ID
+  controllerExpandSecret: csi-rbd-secret
+  controllerExpandSecretNamespace: 'ceph-csi' # Replace with your ceph-csi namespace
+  create: true # make this true to create a storage class
+  dataPool: ''
+  encrypted: ''
+  encryptionKMSID: ''
+  fstype: ext4
+  imageFeatures: layering
+  mapOptions: ''
+  mountOptions: []
+  mounter: ''
+  name: csi-rbd-sc
+  nodeStageSecret: csi-rbd-secret
+  nodeStageSecretNamespace: 'ceph-csi' # Replace with your ceph-csi namespace
+  objectSize: ''
+  pool: 'kube' # Replace with your pool which you have created in the ceph cluster
+  provisionerSecret: csi-rbd-secret
+  provisionerSecretNamespace: 'ceph-csi' # Replace with your ceph-csi namespace
+  reclaimPolicy: Delete
+  stripeCount: ''
+  stripeUnit: ''
+  topologyConstrainedPools: []
+  unmapOptions: ''
+  volumeNamePrefix: ''
+topology:
+  domainLabels: []
+volumeGroupSnapshotClass:
+  annotations: {}
+  clusterID: c7c1b2ec-bacf-11f0-bb65-bc24114f4c30 # Replace with your ceph cluster ID
+  create: false
+  deletionPolicy: Delete
+  groupSnapshotterSecret: csi-rbd-secret
+  groupSnapshotterSecretNamespace: 'ceph-csi' # Replace with your ceph-csi namespace
+  name: csi-rbdplugin-groupsnapclass
+  pool: replicapool
+  volumeGroupNamePrefix: ''
+volumeSnapshotClass:
+  annotations: {}
+  clusterID: c7c1b2ec-bacf-11f0-bb65-bc24114f4c30 # Replace with your ceph cluster ID
+  create: false
+  deletionPolicy: Delete
+  name: csi-rbdplugin-snapclass
+  snapshotNamePrefix: ''
+  snapshotterSecret: csi-rbd-secret
+  snapshotterSecretNamespace: 'ceph-csi' # Replace with your ceph-csi namespace

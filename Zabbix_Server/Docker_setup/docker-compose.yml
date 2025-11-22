@@ -1,0 +1,58 @@
+version: '3.7'
+
+services:
+  zabbix:
+    restart: unless-stopped
+    container_name: zabbix-srv-pstgrs
+    image: cache.yaftyar.ir/zabbix/zabbix-server-pgsql:trunk-ubuntu
+    ports:
+      - "10051:10051"
+    environment:
+      DB_SERVER_HOST: zabbix-db-pstgrs
+      POSTGRES_USER: radmin
+      POSTGRES_PASSWORD: postpass1234567
+    depends_on:
+      - postgres
+    networks:
+      - zabbix_net
+
+  nginx:
+    restart: unless-stopped
+    container_name: zabbix-web-nginx
+    image: cache.yaftyar.ir/zabbix/zabbix-web-nginx-pgsql:ubuntu-trunk
+    environment:
+      DB_SERVER_HOST: zabbix-db-pstgrs
+      POSTGRES_USER: radmin
+      POSTGRES_PASSWORD: postpass1234567
+      ZBX_SERVER_HOST: zabbix-srv-pstgrs
+      PHP_TZ: Asia/Tehran
+    ports:
+      - "8080:8080"
+    depends_on:
+      - zabbix
+    networks:
+      - zabbix_net
+
+  postgres:
+    restart: unless-stopped
+    container_name: zabbix-db-pstgrs
+    image: cache.yaftyar.ir/postgres:latest
+    volumes:
+      - zabbixDB:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: radmin
+      POSTGRES_PASSWORD: postpass1234567
+    expose:
+      - "5432"
+    ports:
+      - "5432:5432"
+    networks:
+      - zabbix_net
+volumes:
+  zabbixDB:
+    name: zabbixDB
+
+networks:
+  zabbix_net:
+    driver: bridge
+    name: zabbix_net
